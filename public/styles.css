@@ -115,6 +115,50 @@ header h1 {
     color: var(--text-secondary);
 }
 
+/* Mode Selection */
+.mode-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mode-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+    border: 2px solid var(--border-color);
+    background: #1a1a1a;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+}
+
+.mode-btn:hover {
+    border-color: var(--secondary-color);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.mode-btn.active {
+    border-color: var(--secondary-color);
+    background: #1a0f2e;
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+}
+
+.mode-name {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.mode-desc {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
 /* Game Board Section */
 .game-board-section {
     background: var(--card-bg);
@@ -184,6 +228,21 @@ header h1 {
     background: linear-gradient(135deg, #10b98140 0%, #10b98160 100%);
     animation: pulse 0.5s ease infinite;
     box-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+}
+
+.cell.removing {
+    animation: fadeOut 0.2s ease;
+}
+
+@keyframes fadeOut {
+    0% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
 }
 
 @keyframes popIn {

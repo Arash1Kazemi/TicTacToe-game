@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Body, Param } from '@nestjs/common';
 import { GameService } from './game.service';
 import { Algorithm } from '../game-manager';
+import { Player } from '../board';
 
 @Controller('api/game')
 export class GameController {
@@ -12,8 +13,11 @@ export class GameController {
   }
 
   @Post('new')
-  newGame(@Body() body: { algorithm?: Algorithm }) {
-    return this.gameService.newGame(body.algorithm || 'minimax');
+  newGame(@Body() body: { algorithm?: Algorithm; startingPlayer?: Player }) {
+    return this.gameService.newGame(
+      body.algorithm || 'minimax',
+      body.startingPlayer || 'X'
+    );
   }
 
   @Post('move/human')

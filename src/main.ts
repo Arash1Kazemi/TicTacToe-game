@@ -8,7 +8,7 @@ async function bootstrap() {
   app.enableCors();
   
   await app.listen(3000);
-  console.log('🎮 Tic-Tac-Toe Game Server running on http://localhost:3000');
+  console.log(' Tic-Tac-Toe Game Server running on http://localhost:3000');
 }
 
 bootstrap();

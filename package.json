@@ -6,6 +6,8 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/main.js",
+    "start:port4000": "node dist/main-port4000.js",
+    "start:both": "concurrently \"npm start\" \"npm run start:port4000\"",
     "dev": "ts-node src/main.ts",
     "dev:watch": "nodemon --watch src --exec ts-node src/main.ts"
   },
@@ -30,6 +32,7 @@
   "devDependencies": {
     "@types/express": "^4.17.17",
     "@types/node": "^20.0.0",
+    "concurrently": "^8.2.2",
     "nodemon": "^3.0.0",
     "ts-node": "^10.9.0",
     "typescript": "^5.0.0"

@@ -1,27 +1,28 @@
-# Tic-Tac-Toe with Intelligent AI
+# Tic-Tac-Toe with Intelligent AI - Continuous Mode
 
-An intelligent Tic-Tac-Toe game implementing **Minimax** and **Alpha-Beta Pruning** algorithms with performance comparison.
+An intelligent Tic-Tac-Toe game implementing **Minimax** and **Alpha-Beta Pruning** algorithms with performance comparison. Features a unique **continuous mode** where the game never draws!
 
 ## Features
 
-✨ **Complete Game Logic**
-- 3×3 Tic-Tac-Toe board
-- Win/Loss/Draw detection
-- Move validation
+**Continuous Game Mode**
+- Each player can only have 2 pieces on the board at a time
+- When placing a 3rd piece, the oldest piece is automatically removed
+- Game continues until there's a winner - no draws!
+- Creates dynamic, strategic gameplay
 
-🤖 **Intelligent AI Agents**
+**Intelligent AI Agents**
 - **Minimax Algorithm**: Exhaustive search for optimal moves
 - **Alpha-Beta Pruning**: Optimized Minimax with branch elimination
 
-📊 **Performance Metrics**
+**Performance Metrics**
 - Nodes evaluated comparison
 - Execution time tracking
 - Pruning efficiency visualization
 - Real-time algorithm comparison
 
-🎨 **Modern UI**
-- Responsive design
-- Beautiful gradients and animations
+**Modern Dark UI**
+- Sleek black background with dark theme
+- Smooth removal animations
 - Real-time move history
 - Algorithm selection interface
 
@@ -57,10 +58,15 @@ npm run dev:watch
 ## Usage
 
 1. Open your browser and navigate to `http://localhost:3000`
-2. Select an algorithm (Minimax or Alpha-Beta Pruning)
-3. Click on any cell to make your move (you play as X)
-4. Watch the AI respond with optimal moves (AI plays as O)
-5. View real-time performance metrics:
+2. **Select Algorithm** (Minimax or Alpha-Beta Pruning)
+3. **Choose Game Mode:**
+   - **You Start (X)** - Play first against the AI
+   - **AI Starts (O)** - Let the AI go first, you play second
+   - **AI vs AI** - Watch two AI algorithms battle each other!
+4. Click on any cell to make your move (in human modes)
+5. **Each player can only have 2 pieces** - when you place a 3rd piece, your oldest piece disappears!
+6. Keep playing until someone gets 3 in a row - **the game never ends in a draw**!
+7. View real-time performance metrics:
    - Number of nodes evaluated
    - Execution time
    - Branches pruned (Alpha-Beta only)
@@ -80,9 +86,13 @@ npm run dev:watch
 
 ## Game Rules
 
+### Continuous Mode (No Draws!)
 - Players alternate turns (Human = X, AI = O)
+- **Each player can only have 2 pieces on the board at a time**
+- When placing your 3rd piece, **your oldest piece is automatically removed**
 - First to get 3 in a row (horizontally, vertically, or diagonally) wins
-- If all cells are filled with no winner, the game is a draw
+- **The game continues until there's a winner** - no draws possible!
+- Watch pieces fade out when they're removed
 - Illegal moves are prevented
 
 ## Project Structure

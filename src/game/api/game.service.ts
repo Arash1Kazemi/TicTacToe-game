@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { GameManager, GameManagerState, AIMove, Algorithm } from '../game-manager';
+import { Player } from '../board';
 
 @Injectable()
 export class GameService {
@@ -13,8 +14,8 @@ export class GameService {
     return this.gameManager.getState();
   }
 
-  newGame(algorithm: Algorithm = 'minimax'): GameManagerState {
-    return this.gameManager.reset(algorithm);
+  newGame(algorithm: Algorithm = 'minimax', startingPlayer: Player = 'X'): GameManagerState {
+    return this.gameManager.reset(algorithm, startingPlayer);
   }
 
   makeHumanMove(position: number): GameManagerState {

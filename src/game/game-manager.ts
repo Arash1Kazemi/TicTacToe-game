@@ -20,6 +20,7 @@ export interface AIMove {
   executionTime: number;
   algorithm: Algorithm;
   pruneCount?: number;
+  removedPosition?: number; // Position that was removed (if any)
 }
 
 export class GameManager {
@@ -27,9 +28,9 @@ export class GameManager {
   private currentPlayer: Player;
   private algorithm: Algorithm;
 
-  constructor(algorithm: Algorithm = 'minimax') {
+  constructor(algorithm: Algorithm = 'minimax', startingPlayer: Player = 'X') {
     this.board = new Board();
-    this.currentPlayer = 'X'; // Human plays first
+    this.currentPlayer = startingPlayer;
     this.algorithm = algorithm;
   }
 
@@ -54,12 +55,9 @@ export class GameManager {
       throw new Error('Game is already over');
     }
 
-    if (this.currentPlayer !== 'X') {
-      throw new Error('Not human turn');
-    }
-
-    this.board = this.board.makeMove(position, 'X');
-    this.currentPlayer = 'O';
+    const humanPlayer = this.currentPlayer;
+    this.board = this.board.makeMove(position, humanPlayer);
+    this.currentPlayer = humanPlayer === 'X' ? 'O' : 'X';
     return this.getState();
   }
 
@@ -68,15 +66,29 @@ export class GameManager {
       throw new Error('Game is already over');
     }
 
-    if (this.currentPlayer !== 'O') {
-      throw new Error('Not AI turn');
+    const aiPlayer = this.currentPlayer;
+    const availableMoves = this.board.getAvailableMoves();
+    
+    // For first move on empty board, choose randomly to save computation
+    if (availableMoves.length === 9) {
+      const randomMove = availableMoves[Math.floor(Math.random() * availableMoves.length)];
+      this.board = this.board.makeMove(randomMove, aiPlayer);
+      this.currentPlayer = aiPlayer === 'X' ? 'O' : 'X';
+      
+      return {
+        position: randomMove,
+        score: 0,
+        nodesEvaluated: 1,
+        executionTime: 0,
+        algorithm: this.algorithm,
+      };
     }
 
     let result: AIMove;
 
     if (this.algorithm === 'minimax') {
       const minimax = new Minimax();
-      const minimaxResult = minimax.findBestMove(this.board, 'O');
+      const minimaxResult = minimax.findBestMove(this.board, aiPlayer);
       result = {
         position: minimaxResult.move,
         score: minimaxResult.score,
@@ -86,7 +98,7 @@ export class GameManager {
       };
     } else {
       const alphaBeta = new AlphaBetaPruning();
-      const alphaBetaResult = alphaBeta.findBestMove(this.board, 'O');
+      const alphaBetaResult = alphaBeta.findBestMove(this.board, aiPlayer);
       result = {
         position: alphaBetaResult.move,
         score: alphaBetaResult.score,
@@ -97,15 +109,15 @@ export class GameManager {
       };
     }
 
-    this.board = this.board.makeMove(result.position, 'O');
-    this.currentPlayer = 'X';
+    this.board = this.board.makeMove(result.position, aiPlayer);
+    this.currentPlayer = aiPlayer === 'X' ? 'O' : 'X';
 
     return result;
   }
 
-  reset(algorithm?: Algorithm): GameManagerState {
+  reset(algorithm?: Algorithm, startingPlayer: Player = 'X'): GameManagerState {
     this.board = new Board();
-    this.currentPlayer = 'X';
+    this.currentPlayer = startingPlayer;
     if (algorithm) {
       this.algorithm = algorithm;
     }

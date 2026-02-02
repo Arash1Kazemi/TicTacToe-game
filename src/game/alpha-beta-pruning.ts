@@ -24,6 +24,7 @@ export class AlphaBetaPruning {
   private nodesEvaluated: number = 0;
   private steps: AlphaBetaStep[] = [];
   private pruneCount: number = 0;
+  private readonly MAX_DEPTH = 6; // Limit search depth to prevent infinite recursion
 
   findBestMove(board: Board, player: Player): AlphaBetaResult {
     this.nodesEvaluated = 0;
@@ -89,12 +90,19 @@ export class AlphaBetaPruning {
     this.nodesEvaluated++;
 
     const gameState = board.getGameState();
+    
+    // Stop if we reach terminal state OR max depth
     if (gameState.isTerminal) {
       const score = board.evaluate(player);
       // Adjust score based on depth to prefer faster wins
       if (score > 0) return score - depth;
       if (score < 0) return score + depth;
       return 0;
+    }
+    
+    // Depth limit reached - evaluate current position
+    if (depth >= this.MAX_DEPTH) {
+      return board.evaluate(player);
     }
 
     const opponent = player === 'X' ? 'O' : 'X';

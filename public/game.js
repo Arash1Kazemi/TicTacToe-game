@@ -2,8 +2,10 @@ class TicTacToeGame {
     constructor() {
         this.API_BASE = '/api/game';
         this.currentAlgorithm = 'minimax';
+        this.currentMode = 'human-first'; // 'human-first', 'ai-first', 'ai-vs-ai'
         this.moveHistory = [];
         this.isProcessing = false;
+        this.aiVsAiInterval = null;
         
         this.initializeElements();
         this.attachEventListeners();
@@ -17,6 +19,12 @@ class TicTacToeGame {
         this.newGameBtn = document.getElementById('new-game-btn');
         this.minimaxBtn = document.getElementById('minimax-btn');
         this.alphabetaBtn = document.getElementById('alphabeta-btn');
+        
+        // Mode buttons
+        this.humanFirstBtn = document.getElementById('human-first-btn');
+        this.aiFirstBtn = document.getElementById('ai-first-btn');
+        this.aiVsAiBtn = document.getElementById('ai-vs-ai-btn');
+        
         this.resultModal = document.getElementById('result-modal');
         this.resultTitle = document.getElementById('result-title');
         this.resultMessage = document.getElementById('result-message');
@@ -43,6 +51,22 @@ class TicTacToeGame {
 
         this.minimaxBtn.addEventListener('click', () => this.selectAlgorithm('minimax'));
         this.alphabetaBtn.addEventListener('click', () => this.selectAlgorithm('alphabeta'));
+        
+        this.humanFirstBtn.addEventListener('click', () => this.selectMode('human-first'));
+        this.aiFirstBtn.addEventListener('click', () => this.selectMode('ai-first'));
+        this.aiVsAiBtn.addEventListener('click', () => this.selectMode('ai-vs-ai'));
+    }
+
+    async selectMode(mode) {
+        this.currentMode = mode;
+        
+        // Update UI
+        this.humanFirstBtn.classList.toggle('active', mode === 'human-first');
+        this.aiFirstBtn.classList.toggle('active', mode === 'ai-first');
+        this.aiVsAiBtn.classList.toggle('active', mode === 'ai-vs-ai');
+        
+        // Restart game with new mode
+        this.startNewGame();
     }
 
     async selectAlgorithm(algorithm) {
@@ -57,27 +81,106 @@ class TicTacToeGame {
     }
 
     async startNewGame() {
+        // Stop any ongoing AI vs AI game
+        if (this.aiVsAiInterval) {
+            clearInterval(this.aiVsAiInterval);
+            this.aiVsAiInterval = null;
+        }
+        
         this.moveHistory = [];
         this.updateMoveHistory();
         this.resetMetrics();
+        
+        // Determine starting player based on mode
+        let startingPlayer = 'X'; // Default: human starts
+        if (this.currentMode === 'ai-first') {
+            startingPlayer = 'O'; // AI starts
+        } else if (this.currentMode === 'ai-vs-ai') {
+            startingPlayer = 'X'; // AI X starts in AI vs AI
+        }
         
         try {
             const response = await fetch(`${this.API_BASE}/new`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ algorithm: this.currentAlgorithm })
+                body: JSON.stringify({ 
+                    algorithm: this.currentAlgorithm,
+                    startingPlayer: startingPlayer
+                })
             });
             
             const data = await response.json();
             this.updateBoard(data);
-            this.turnText.textContent = 'Your Turn (X)';
             this.isProcessing = false;
+            
+            // Handle different game modes
+            if (this.currentMode === 'ai-first') {
+                this.turnText.textContent = 'AI Thinking...';
+                await new Promise(resolve => setTimeout(resolve, 500));
+                await this.makeAIMoveAndUpdate();
+                this.turnText.textContent = 'Your Turn';
+            } else if (this.currentMode === 'ai-vs-ai') {
+                this.turnText.textContent = 'AI vs AI - Watch the Battle!';
+                this.startAiVsAi();
+            } else {
+                this.turnText.textContent = 'Your Turn';
+            }
         } catch (error) {
             console.error('Error starting new game:', error);
         }
     }
 
+    async startAiVsAi() {
+        this.isProcessing = true;
+        
+        const playAiMove = async () => {
+            try {
+                const stateResponse = await fetch(`${this.API_BASE}/state`);
+                const state = await stateResponse.json();
+                
+                if (state.gameOver) {
+                    clearInterval(this.aiVsAiInterval);
+                    this.aiVsAiInterval = null;
+                    this.showGameResult(state);
+                    this.isProcessing = false;
+                    return;
+                }
+                
+                const aiResponse = await fetch(`${this.API_BASE}/move/ai`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const aiData = await aiResponse.json();
+                
+                if (aiData.success) {
+                    this.updateBoard(aiData.gameState);
+                    this.updateMetrics(aiData.aiMove);
+                    this.addMoveToHistory(`AI (${aiData.gameState.currentPlayer === 'X' ? 'O' : 'X'})`, aiData.aiMove.position);
+                    
+                    if (aiData.gameState.gameOver) {
+                        clearInterval(this.aiVsAiInterval);
+                        this.aiVsAiInterval = null;
+                        this.showGameResult(aiData.gameState);
+                        this.isProcessing = false;
+                    }
+                }
+            } catch (error) {
+                console.error('Error in AI vs AI:', error);
+                clearInterval(this.aiVsAiInterval);
+                this.aiVsAiInterval = null;
+                this.isProcessing = false;
+            }
+        };
+        
+        // Play a move every 1.5 seconds
+        this.aiVsAiInterval = setInterval(playAiMove, 1500);
+    }
+
     async handleCellClick(event) {
+        // Don't allow clicks in AI vs AI mode
+        if (this.currentMode === 'ai-vs-ai') return;
+        
         if (this.isProcessing) return;
         
         const cell = event.target;
@@ -104,7 +207,7 @@ class TicTacToeGame {
             }
             
             this.updateBoard(humanData.gameState);
-            this.addMoveToHistory('Human (X)', position);
+            this.addMoveToHistory('Human', position);
             
             // Check if game is over
             if (humanData.gameState.gameOver) {
@@ -114,34 +217,7 @@ class TicTacToeGame {
             }
             
             // AI's turn
-            this.turnText.textContent = 'AI Thinking...';
-            
-            // Small delay for better UX
-            await new Promise(resolve => setTimeout(resolve, 300));
-            
-            const aiResponse = await fetch(`${this.API_BASE}/move/ai`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' }
-            });
-            
-            const aiData = await aiResponse.json();
-            
-            if (!aiData.success) {
-                console.error('AI move error:', aiData.error);
-                this.isProcessing = false;
-                return;
-            }
-            
-            this.updateBoard(aiData.gameState);
-            this.updateMetrics(aiData.aiMove);
-            this.addMoveToHistory('AI (O)', aiData.aiMove.position);
-            
-            // Check if game is over
-            if (aiData.gameState.gameOver) {
-                this.showGameResult(aiData.gameState);
-            } else {
-                this.turnText.textContent = 'Your Turn (X)';
-            }
+            await this.makeAIMoveAndUpdate();
             
             this.isProcessing = false;
             
@@ -151,13 +227,65 @@ class TicTacToeGame {
         }
     }
 
+    async makeAIMoveAndUpdate() {
+        this.turnText.textContent = 'AI Thinking...';
+        
+        // Small delay for better UX
+        await new Promise(resolve => setTimeout(resolve, 300));
+        
+        const aiResponse = await fetch(`${this.API_BASE}/move/ai`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        
+        const aiData = await aiResponse.json();
+        
+        if (!aiData.success) {
+            console.error('AI move error:', aiData.error);
+            return;
+        }
+        
+        this.updateBoard(aiData.gameState);
+        this.updateMetrics(aiData.aiMove);
+        this.addMoveToHistory('AI', aiData.aiMove.position);
+        
+        // Check if game is over
+        if (aiData.gameState.gameOver) {
+            this.showGameResult(aiData.gameState);
+        } else {
+            this.turnText.textContent = 'Your Turn';
+        }
+    }
+
     updateBoard(gameState) {
-        gameState.board.forEach((value, index) => {
-            const cell = this.cells[index];
+        // Clear all cells first
+        this.cells.forEach((cell, index) => {
+            const newValue = gameState.board[index];
+            const currentValue = cell.textContent;
             
-            if (value && !cell.classList.contains('filled')) {
-                cell.textContent = value;
-                cell.classList.add('filled', value.toLowerCase());
+            // If cell changed from filled to empty, animate removal
+            if (currentValue && !newValue) {
+                cell.classList.add('removing');
+                setTimeout(() => {
+                    cell.textContent = '';
+                    cell.className = 'cell';
+                }, 200);
+            }
+            // If cell is newly filled
+            else if (newValue && !currentValue) {
+                cell.textContent = newValue;
+                cell.classList.add('filled', newValue.toLowerCase());
+            }
+            // If cell stayed the same and is filled
+            else if (newValue && currentValue === newValue) {
+                // Keep it as is
+                if (!cell.classList.contains('filled')) {
+                    cell.classList.add('filled', newValue.toLowerCase());
+                }
+            }
+            // If cell is empty and was empty
+            else if (!newValue && !currentValue) {
+                cell.className = 'cell';
             }
         });
         
@@ -238,14 +366,38 @@ class TicTacToeGame {
     showGameResult(gameState) {
         let title, message;
         
-        if (gameState.winner === 'X') {
-            title = '🎉 You Win!';
-            message = 'Congratulations! You beat the AI!';
-        } else if (gameState.winner === 'O') {
-            title = '🤖 AI Wins!';
-            message = 'The AI won this time. Try again!';
-        } else if (gameState.isDraw) {
-            title = '🤝 Draw!';
+        if (this.currentMode === 'ai-vs-ai') {
+            // AI vs AI mode - show which AI won
+            if (gameState.winner === 'X') {
+                title = ' AI 1 Wins!';
+                message = 'AI playing as X won the game!';
+            } else if (gameState.winner === 'O') {
+                title = ' AI 2 Wins!';
+                message = 'AI playing as O won the game!';
+            }
+        } else {
+            // Human vs AI mode
+            if (gameState.winner === 'X') {
+                if (this.currentMode === 'human-first') {
+                    title = ' You Win!';
+                    message = 'Congratulations! You beat the AI!';
+                } else {
+                    title = ' AI Wins!';
+                    message = 'The AI won this time. Try again!';
+                }
+            } else if (gameState.winner === 'O') {
+                if (this.currentMode === 'human-first') {
+                    title = ' AI Wins!';
+                    message = 'The AI won this time. Try again!';
+                } else {
+                    title = ' You Win!';
+                    message = 'Congratulations! You beat the AI!';
+                }
+            }
+        }
+        
+        if (gameState.isDraw) {
+            title = ' Draw!';
             message = "It's a tie! Well played!";
         }
         

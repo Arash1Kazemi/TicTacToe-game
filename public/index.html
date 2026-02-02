@@ -11,6 +11,9 @@
         <header>
             <h1>🎮 Intelligent Tic-Tac-Toe</h1>
             <p class="subtitle">Minimax vs Alpha-Beta Pruning Comparison</p>
+            <p class="subtitle" style="font-size: 0.9rem; margin-top: 5px; opacity: 0.8;">
+                ⚡ Continuous Mode: Each player can only have 2 pieces - oldest piece auto-removes!
+            </p>
         </header>
 
         <div class="game-container">
@@ -25,6 +28,22 @@
                     <button id="alphabeta-btn" class="algorithm-btn" data-algorithm="alphabeta">
                         <span class="algorithm-name">Alpha-Beta Pruning</span>
                         <span class="algorithm-desc">Optimized search</span>
+                    </button>
+                </div>
+
+                <h2 style="margin-top: 25px;">Game Mode</h2>
+                <div class="mode-buttons">
+                    <button id="human-first-btn" class="mode-btn active" data-mode="human-first">
+                        <span class="mode-name">You Start (X)</span>
+                        <span class="mode-desc">Play first</span>
+                    </button>
+                    <button id="ai-first-btn" class="mode-btn" data-mode="ai-first">
+                        <span class="mode-name">AI Starts (O)</span>
+                        <span class="mode-desc">Play second</span>
+                    </button>
+                    <button id="ai-vs-ai-btn" class="mode-btn" data-mode="ai-vs-ai">
+                        <span class="mode-name">AI vs AI</span>
+                        <span class="mode-desc">Watch battle</span>
                     </button>
                 </div>
             </div>
@@ -87,6 +106,15 @@
                 </div>
 
                 <!-- Performance Comparison -->
+                <div class="comparison-section">
+                    <h3>Game Rules</h3>
+                    <div class="comparison-info">
+                        <div class="comparison-item efficiency">
+                            <strong>⚡ Continuous Mode:</strong> Each player can only have 2 pieces on the board. When placing your 3rd piece, your oldest piece is automatically removed. The game continues until someone wins!
+                        </div>
+                    </div>
+                </div>
+
                 <div class="comparison-section">
                     <h3>Algorithm Comparison</h3>
                     <div class="comparison-info">
