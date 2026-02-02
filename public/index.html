@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Tic-Tac-Toe - Minimax vs Alpha-Beta Pruning</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎮 Intelligent Tic-Tac-Toe</h1>
+            <p class="subtitle">Minimax vs Alpha-Beta Pruning Comparison</p>
+        </header>
+
+        <div class="game-container">
+            <!-- Algorithm Selection -->
+            <div class="algorithm-selection">
+                <h2>Select Algorithm</h2>
+                <div class="algorithm-buttons">
+                    <button id="minimax-btn" class="algorithm-btn active" data-algorithm="minimax">
+                        <span class="algorithm-name">Minimax</span>
+                        <span class="algorithm-desc">Exhaustive search</span>
+                    </button>
+                    <button id="alphabeta-btn" class="algorithm-btn" data-algorithm="alphabeta">
+                        <span class="algorithm-name">Alpha-Beta Pruning</span>
+                        <span class="algorithm-desc">Optimized search</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Game Board -->
+            <div class="game-board-section">
+                <div class="turn-indicator">
+                    <h3 id="turn-text">Your Turn (X)</h3>
+                </div>
+                
+                <div class="board" id="board">
+                    <div class="cell" data-index="0"></div>
+                    <div class="cell" data-index="1"></div>
+                    <div class="cell" data-index="2"></div>
+                    <div class="cell" data-index="3"></div>
+                    <div class="cell" data-index="4"></div>
+                    <div class="cell" data-index="5"></div>
+                    <div class="cell" data-index="6"></div>
+                    <div class="cell" data-index="7"></div>
+                    <div class="cell" data-index="8"></div>
+                </div>
+
+                <button id="new-game-btn" class="new-game-btn">New Game</button>
+            </div>
+
+            <!-- Performance Metrics -->
+            <div class="metrics-section">
+                <h2>AI Performance Metrics</h2>
+                
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">Algorithm Used</div>
+                        <div class="metric-value" id="algorithm-used">-</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-label">Nodes Evaluated</div>
+                        <div class="metric-value" id="nodes-evaluated">-</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-label">Execution Time</div>
+                        <div class="metric-value" id="execution-time">-</div>
+                    </div>
+                    
+                    <div class="metric-card" id="prune-card" style="display: none;">
+                        <div class="metric-label">Branches Pruned</div>
+                        <div class="metric-value" id="prune-count">-</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-label">AI Move</div>
+                        <div class="metric-value" id="ai-move">-</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-label">Score</div>
+                        <div class="metric-value" id="ai-score">-</div>
+                    </div>
+                </div>
+
+                <!-- Performance Comparison -->
+                <div class="comparison-section">
+                    <h3>Algorithm Comparison</h3>
+                    <div class="comparison-info">
+                        <div class="comparison-item">
+                            <strong>Minimax:</strong> Evaluates all possible game states exhaustively. Guarantees optimal play but explores more nodes.
+                        </div>
+                        <div class="comparison-item">
+                            <strong>Alpha-Beta Pruning:</strong> Optimizes Minimax by eliminating branches that won't affect the final decision. Same optimal result with fewer node evaluations.
+                        </div>
+                        <div class="comparison-item efficiency">
+                            <strong>Efficiency Gain:</strong> Alpha-Beta typically reduces nodes evaluated by 50-90% compared to Minimax.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Move History -->
+                <div class="history-section">
+                    <h3>Move History</h3>
+                    <div id="move-history" class="move-history"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Result Modal -->
+        <div id="result-modal" class="modal">
+            <div class="modal-content">
+                <h2 id="result-title"></h2>
+                <p id="result-message"></p>
+                <button id="play-again-btn" class="play-again-btn">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
